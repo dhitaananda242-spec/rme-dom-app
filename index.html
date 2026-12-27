@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard & Input Data Pasien — DOM App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar / Header Navigasi -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-badge">RME</span>
+        <div>
+          <h1>Portal Pasien</h1>
+          <p>Monitoring & Input DOM</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-target="section-dashboard">Dashboard</button>
+        <button class="nav-btn" data-target="section-form">Input Pasien</button>
+        <button class="nav-btn" data-target="section-table">Data Pasien</button>
+      </nav>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu">☰</button>
+        <div>
+          <h2 id="pageTitle">Dashboard Data Pasien</h2>
+          <p class="subtitle">Kelola pendaftaran & kelengkapan data pasien secara real-time</p>
+        </div>
+        <button class="btn btn-primary" id="btnQuickAdd">+ Pasien Baru</button>
+      </header>
+
+      <!-- KPI Cards -->
+      <section id="section-dashboard" class="kpi-grid" aria-label="Ringkasan Statistik">
+        <article class="kpi-card">
+          <span class="kpi-label">Total Pasien</span>
+          <strong class="kpi-value" id="statTotal">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Rawat Jalan</span>
+          <strong class="kpi-value" id="statRajal">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Data Lengkap</span>
+          <strong class="kpi-value" id="statLengkap">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Perlu Verifikasi</span>
+          <strong class="kpi-value" id="statPending">0</strong>
+        </article>
+      </section>
+
+      <!-- Grid Form & Daftar -->
+      <div class="workspace-grid">
+        <!-- Formulir Input -->
+        <section id="section-form" class="card">
+          <div class="card-header">
+            <h3 id="formTitle">Formulir Input Data Pasien</h3>
+            <span class="badge" id="modeBadge">Mode Tambah</span>
+          </div>
+
+          <form id="patientForm" novalidate>
+            <input type="hidden" id="editIndex" value="-1" />
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="noRm">No. Rekam Medis (RM) *</label>
+                <input type="text" id="noRm" placeholder="Contoh: RM-2026-001" required />
+              </div>
+              <div class="form-group">
+                <label for="nik">NIK (16 Digit) *</label>
+                <input type="text" id="nik" maxlength="16" placeholder="7317xxxxxxxxxxxx" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="namaPasien">Nama Lengkap Pasien *</label>
+              <input type="text" id="namaPasien" placeholder="Masukkan nama pasien" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tanggalLahir">Tanggal Lahir *</label>
+                <input type="date" id="tanggalLahir" required />
+              </div>
+              <div class="form-group">
+                <label for="jenisKelamin">Jenis Kelamin *</label>
+                <select id="jenisKelamin" required>
+                  <option value="">Pilih...</option>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="poli">Poliklinik / Unit *</label>
+                <select id="poli" required>
+                  <option value="">Pilih Poliklinik...</option>
+                  <option value="Penyakit Dalam">Penyakit Dalam</option>
+                  <option value="Anak">Anak</option>
+                  <option value="Bedah">Bedah</option>
+                  <option value="Obgyn">Obgyn</option>
+                  <option value="Casemix / Rawat Jalan">Casemix / Rawat Jalan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="statusBerkas">Status Berkas RME *</label>
+                <select id="statusBerkas" required>
+                  <option value="Lengkap">Lengkap</option>
+                  <option value="Perlu Verifikasi">Perlu Verifikasi</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="keluhan">Keluhan / Catatan Singkat</label>
+              <textarea id="keluhan" rows="3" placeholder="Opsional: keluhan utama atau kode ICD-10"></textarea>
+            </div>
+
+            <!-- Wadah elemen tambahan yang dibuat dinamis via DOM -->
+            <div id="dynamicFieldsContainer" class="dynamic-container"></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btnAddExtraField">+ Tambah Field Catatan</button>
+              <button type="button" class="btn btn-ghost" id="btnResetForm">Reset</button>
+              <button type="submit" class="btn btn-primary" id="btnSubmit">Simpan Data</button>
+            </div>
+          </form>
+
+          <div id="feedbackAlert" class="alert hidden" role="status"></div>
+        </section>
+
+        <!-- Tabel & Pencarian -->
+        <section id="section-table" class="card">
+          <div class="card-header">
+            <h3>Daftar Data Pasien</h3>
+            <div class="toolbar">
+              <input type="search" id="searchInput" placeholder="Cari nama / No. RM..." />
+              <select id="filterStatus">
+                <option value="ALL">Semua Status</option>
+                <option value="Lengkap">Lengkap</option>
+                <option value="Perlu Verifikasi">Perlu Verifikasi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. RM</th>
+                  <th>Nama Pasien</th>
+                  <th>Poli</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="patientTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
